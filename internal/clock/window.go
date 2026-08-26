@@ -19,12 +19,15 @@ func NewAcidWindow(clk Clock, duration time.Duration) *AcidWindow {
 }
 
 func (w *AcidWindow) Active(anchor time.Time) bool {
-	return WindowElapsed(w.clk, anchor, w.duration)
+	return ProcessWindowOpen(w.clk, anchor, w.duration)
 }
 
 func (w *AcidWindow) Require(anchor time.Time) error {
-	if w.Active(anchor) {
+	if ProcessWindowOpen(w.clk, anchor, w.duration) {
 		return nil
+	}
+	if ProcessWindowClosed(w.clk, anchor, w.duration) {
+		return model.ErrRinseHold
 	}
 	return model.ErrRinseHold
 }
