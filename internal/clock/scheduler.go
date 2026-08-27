@@ -30,7 +30,9 @@ func (s *SegmentScheduler) InstallVentPlanCtx(ctx context.Context, settings Vent
 		steps = 60
 	}
 	for i := 0; i < steps; i++ {
-
+		if err := ctx.Err(); err != nil {
+			return context.Cause(ctx)
+		}
 		s.ventStepsDone = i + 1
 		s.clk.Step()
 		time.Sleep(2 * time.Millisecond)
