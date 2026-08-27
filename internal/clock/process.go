@@ -70,12 +70,19 @@ func WaitUntilContext(ctx context.Context, clk Clock, target time.Time) error {
 	}
 }
 
+// ProcessWindowOpen reports whether the process clock is within [start, start+duration).
+// It reads progress from clk, not the wall clock, so freezing the process tempo
+// (rehearsal stop) halts the window instead of letting it creep with the duty-room clock.
 func ProcessWindowOpen(clk Clock, start time.Time, duration time.Duration) bool {
-	return time.Since(start) < duration
+	now := clk.Now()
+	return !now.Before(start) && now.Before(start.Add(duration))
 }
 
+// ProcessWindowClosed reports whether the process clock has passed start+duration.
+// As with ProcessWindowOpen, the elapsed boundary is taken from clk so the closed
+// window tracks the acid tempo rather than the wall clock.
 func ProcessWindowClosed(clk Clock, start time.Time, duration time.Duration) bool {
-	return time.Now().After(start.Add(duration))
+	return !clk.Now().Before(start.Add(duration))
 }
 
 func WindowElapsed(clk Clock, start time.Time, duration time.Duration) bool {
