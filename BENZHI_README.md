@@ -1,6 +1,6 @@
 # pickline
 
-Steel strip continuous pickling line coordination. No web UI.
+pickline 是一套带钢连续酸洗线工业过程控制系统，用于酸槽温度、夹送辊协调与过程联锁。
 
 ## Requirements
 
